@@ -7,22 +7,26 @@ import java.text.SimpleDateFormat;
 import java.util.Base64;
 import java.util.Date;
 import java.util.Locale;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.time.format.DateTimeFormatter;
 
 public class ReporteUtil {
 
     /*
      * Resumen de refactor de estilos PDF:
      * - Nuevos helpers centralizados: fuenteTituloEmpresa(), fuenteSubtitulo(),
-     *   crearSubtituloPeriodo(), celdaEncabezadoTabla(...),
-     *   celdaDataCentro(...), celdaDataIzquierda(...).
+     * crearSubtituloPeriodo(), celdaEncabezadoTabla(...),
+     * celdaDataCentro(...), celdaDataIzquierda(...).
      * - Unificaciones: celdaEncabezado(...) ahora delega al encabezado estándar y
-     *   las celdas centradas/izquierda reutilizan las celdas de datos.
+     * las celdas centradas/izquierda reutilizan las celdas de datos.
      * - Reportes ajustados: servicios de catálogos y asistencia (Cargos,
-     *   Ciudades, Coordenadas, Departamentos, Discapacidad, Empleado,
-     *   EstadoCivil, Feriados, Género, Horarios, ModalidadLaboral,
-     *   Nacionalidades, NivelTitulo, Parámetros, Provincias, Regímenes,
-     *   Relojes, Roles, Sucursales, Título, Vacuna) consumen ahora el estilo
-     *   común para encabezados y filas.
+     * Ciudades, Coordenadas, Departamentos, Discapacidad, Empleado,
+     * EstadoCivil, Feriados, Género, Horarios, ModalidadLaboral,
+     * Nacionalidades, NivelTitulo, Parámetros, Provincias, Regímenes,
+     * Relojes, Roles, Sucursales, Título, Vacuna) consumen ahora el estilo
+     * común para encabezados y filas.
      */
 
     // Convertir código HEX (como "#E5E7E9") a objeto Color
@@ -280,11 +284,12 @@ public class ReporteUtil {
 
     public static PdfPCell celdaEncabezadoTabla(String texto, Color fondo, int rowspan, int colspan) {
         PdfPCell celda = celdaEncabezadoTabla(texto, fondo); // reutiliza estilos del método base
-        if (rowspan > 1) celda.setRowspan(rowspan);
-        if (colspan > 1) celda.setColspan(colspan);
+        if (rowspan > 1)
+            celda.setRowspan(rowspan);
+        if (colspan > 1)
+            celda.setColspan(colspan);
         return celda;
     }
-
 
     // Celdas de datos centradas
     public static PdfPCell celdaDataCentro(String texto, Color fondo) {
@@ -318,7 +323,7 @@ public class ReporteUtil {
         return celda;
     }
 
-    //REPORTE GENERAL ASISTENCIA
+    // REPORTE GENERAL ASISTENCIA
     public static Font fuenteEncabezadoCompacto() {
         return FontFactory.getFont(FontFactory.HELVETICA_BOLD, 6f);
     }
@@ -376,6 +381,178 @@ public class ReporteUtil {
         celda.setVerticalAlignment(Element.ALIGN_MIDDLE);
         celda.setPadding(2.5f);
         return celda;
+    }
+
+    // ============================================================
+    // FORMATEAR FECHA PARA REPORTES
+    // ============================================================
+    public static String formatearFechaReporte(
+            String fechaOriginal,
+            String formatoSalida) {
+
+        if (fechaOriginal == null || fechaOriginal.trim().isEmpty()) {
+            return "";
+        }
+
+        String valor = fechaOriginal.trim();
+
+        String formato = formatoSalida == null || formatoSalida.trim().isEmpty()
+                ? "dd/MM/yyyy"
+                : formatoSalida.trim();
+
+        LocalDate fecha = null;
+
+        try {
+            fecha = OffsetDateTime.parse(valor).toLocalDate();
+        } catch (Exception ignored) {
+        }
+
+        if (fecha == null) {
+            try {
+                fecha = LocalDateTime.parse(valor).toLocalDate();
+            } catch (Exception ignored) {
+            }
+        }
+
+        if (fecha == null) {
+            try {
+                fecha = LocalDate.parse(valor);
+            } catch (Exception ignored) {
+            }
+        }
+
+        // Para valores como 2026-09-21T00:00:00.000Z
+        if (fecha == null && valor.length() >= 10) {
+            try {
+                fecha = LocalDate.parse(valor.substring(0, 10));
+            } catch (Exception ignored) {
+            }
+        }
+
+        if (fecha == null) {
+            return valor;
+        }
+
+        try {
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern(
+                    formato,
+                    new Locale("es", "ES"));
+
+            return fecha.format(formatter);
+
+        } catch (Exception e) {
+
+            return fecha.format(
+                    DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+        }
+    }
+    public static String convertirDiasAHorasMinutos(
+            Number diasGanados,
+            String horaTrabaja,
+            String horaEstandar) {
+
+        if (diasGanados == null ||
+                horaTrabaja == null ||
+                horaTrabaja.isBlank() ||
+                horaEstandar == null ||
+                horaEstandar.isBlank()) {
+
+            return "";
+        }
+
+        try {
+
+            String[] empleado = horaTrabaja.split(":");
+            String[] estandar = horaEstandar.split(":");
+
+            int horasEmpleado = Integer.parseInt(empleado[0]);
+
+            int minutosEmpleadoParte = empleado.length > 1
+                    ? Integer.parseInt(empleado[1])
+                    : 0;
+
+            int horasEstandar = Integer.parseInt(estandar[0]);
+
+            int minutosEstandarParte = estandar.length > 1
+                    ? Integer.parseInt(estandar[1])
+                    : 0;
+
+            int minutosEmpleado = horasEmpleado * 60
+                    + minutosEmpleadoParte;
+
+            int minutosEstandar = horasEstandar * 60
+                    + minutosEstandarParte;
+
+            if (minutosEmpleado == 0) {
+                return "";
+            }
+
+            /*
+             * Equivale a la lógica Angular:
+             *
+             * minutosPorDia =
+             * (minutosStd / minutosEmp) * minutosEmp
+             */
+            double minutosPorDia = ((double) minutosEstandar / minutosEmpleado)
+                    * minutosEmpleado;
+
+            double totalMinutos = diasGanados.doubleValue()
+                    * minutosPorDia;
+
+            int dias = (int) Math.floor(
+                    totalMinutos / minutosEmpleado);
+
+            double minutosRestantes = totalMinutos % minutosEmpleado;
+
+            int horas = (int) Math.floor(
+                    minutosRestantes / 60);
+
+            int minutos = (int) Math.round(
+                    minutosRestantes % 60);
+
+            StringBuilder resultado = new StringBuilder();
+
+            if (dias > 0) {
+                resultado.append(dias)
+                        .append(
+                                dias != 1
+                                        ? " días"
+                                        : " día");
+            }
+
+            if (horas > 0) {
+
+                if (resultado.length() > 0) {
+                    resultado.append(", ");
+                }
+
+                resultado.append(horas)
+                        .append(
+                                horas != 1
+                                        ? " horas"
+                                        : " hora");
+            }
+
+            if (minutos > 0) {
+
+                if (resultado.length() > 0) {
+                    resultado.append(", ");
+                }
+
+                resultado.append(minutos)
+                        .append(
+                                minutos != 1
+                                        ? " minutos"
+                                        : " minuto");
+            }
+
+            return resultado.length() > 0
+                    ? resultado.toString()
+                    : "0 minutos";
+
+        } catch (Exception e) {
+            return "";
+        }
     }
 
 }
