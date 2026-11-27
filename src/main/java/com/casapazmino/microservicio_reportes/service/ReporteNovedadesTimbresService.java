@@ -77,21 +77,23 @@ public class ReporteNovedadesTimbresService {
                  * 7 Acción
                  * 8 Novedad
                  * 9 Observación
-                 * 10 Ubicación
-                 * 11 Imagen
+                 * 10 Novedades generales
+                 * 11 Ubicación
+                 * 12 Imagen
                  */
                 final float[] WIDTHS_TIMBRES = {
-                                0.45f,
-                                1.15f,
-                                0.85f,
-                                1.00f,
-                                1.10f,
-                                1.35f,
-                                1.00f,
-                                1.50f,
-                                1.60f,
-                                1.10f,
-                                0.90f
+                                0.45f, // N°
+                                1.15f, // Fecha
+                                0.85f, // Hora
+                                1.00f, // Reloj
+                                1.10f, // Origen
+                                1.35f, // Autenticación
+                                1.00f, // Acción
+                                1.50f, // Novedad
+                                1.60f, // Observación
+                                1.60f, // Novedades generales
+                                1.10f, // Ubicación
+                                0.90f // Imagen
                 };
 
                 Document document = null;
@@ -352,7 +354,7 @@ public class ReporteNovedadesTimbresService {
                                                  * ==========================================
                                                  */
 
-                                                final int columnas = 11;
+                                                final int columnas = 12;
 
                                                 PdfPTable tablaTimbres = new PdfPTable(
                                                                 columnas);
@@ -442,6 +444,14 @@ public class ReporteNovedadesTimbresService {
                                                                                 "OBSERVACIÓN",
                                                                                 ReporteUtil
                                                                                                 .fuenteEncabezadoTablaData(),
+                                                                                colorPrincipal,
+                                                                                2,
+                                                                                1));
+
+                                                tablaTimbres.addCell(
+                                                                ReporteUtil.crearCelda(
+                                                                                "DETALLE DE CAMBIOS",
+                                                                                ReporteUtil.fuenteEncabezadoTablaData(),
                                                                                 colorPrincipal,
                                                                                 2,
                                                                                 1));
@@ -583,19 +593,20 @@ public class ReporteNovedadesTimbresService {
 
                                                         tablaTimbres.addCell(
                                                                         ReporteUtil.crearCelda(
-                                                                                        safe(
-                                                                                                        timbre
-                                                                                                                        .getObservacion()),
-                                                                                        ReporteUtil
-                                                                                                        .fuenteTablaData(),
+                                                                                        safe(timbre.getObservacion()),
+                                                                                        ReporteUtil.fuenteTablaData(),
+                                                                                        fondo));
+
+                                                        tablaTimbres.addCell(
+                                                                        ReporteUtil.crearCelda(
+                                                                                        safe(timbre.getNovedadesGenerales()),
+                                                                                        ReporteUtil.fuenteTablaData(),
                                                                                         fondo));
 
                                                         tablaTimbres.addCell(
                                                                         crearCeldaUbicacionPDF(
-                                                                                        timbre
-                                                                                                        .getLatitud(),
-                                                                                        timbre
-                                                                                                        .getLongitud(),
+                                                                                        timbre.getLatitud(),
+                                                                                        timbre.getLongitud(),
                                                                                         fondo));
 
                                                         tablaTimbres.addCell(
@@ -814,54 +825,57 @@ public class ReporteNovedadesTimbresService {
                                         "NOVEDAD",
                                         "DETALLE CONEXIÓN",
                                         "OBSERVACIÓN",
+                                        "DETALLE DE CAMBIOS",
                                         "UBICACIÓN",
                                         "IMAGEN"
                         };
 
                         final int[] ANCHOS = {
-                                        10,
-                                        20,
-                                        16,
-                                        30,
-                                        18,
-                                        18,
-                                        20,
-                                        22,
-                                        20,
-                                        20,
-                                        16,
-                                        18,
-                                        18,
-                                        24,
-                                        22,
-                                        35,
-                                        35,
-                                        35,
-                                        18,
-                                        18
+                                        10, // ITEM
+                                        20, // IDENTIFICACIÓN
+                                        16, // CÓDIGO
+                                        30, // APELLIDO NOMBRE
+                                        18, // CIUDAD
+                                        18, // SUCURSAL
+                                        20, // RÉGIMEN
+                                        22, // DEPARTAMENTO
+                                        20, // CARGO
+                                        20, // FECHA TIMBRE
+                                        16, // HORA TIMBRE
+                                        18, // RELOJ
+                                        18, // ORIGEN
+                                        24, // AUTENTICACIÓN
+                                        22, // ACCIÓN
+                                        35, // NOVEDAD
+                                        35, // DETALLE CONEXIÓN
+                                        35, // OBSERVACIÓN
+                                        45, // NOVEDADES GENERALES
+                                        18, // UBICACIÓN
+                                        18 // IMAGEN
                         };
 
                         final boolean[] FILTROS = {
-                                        false,
-                                        true,
-                                        true,
-                                        true,
-                                        true,
-                                        true,
-                                        true,
-                                        true,
-                                        true,
-                                        true,
-                                        true,
-                                        true,
-                                        true,
-                                        true,
-                                        true,
-                                        true,
-                                        true,
-                                        true,
-                                        true,
-                                        true
+                                        false, // ITEM
+                                        true, // IDENTIFICACIÓN
+                                        true, // CÓDIGO
+                                        true, // APELLIDO NOMBRE
+                                        true, // CIUDAD
+                                        true, // SUCURSAL
+                                        true, // RÉGIMEN
+                                        true, // DEPARTAMENTO
+                                        true, // CARGO
+                                        true, // FECHA TIMBRE
+                                        true, // HORA TIMBRE
+                                        true, // RELOJ
+                                        true, // ORIGEN
+                                        true, // AUTENTICACIÓN
+                                        true, // ACCIÓN
+                                        true, // NOVEDAD
+                                        true, // DETALLE CONEXIÓN
+                                        true, // OBSERVACIÓN
+                                        true, // NOVEDADES GENERALES
+                                        true, // UBICACIÓN
+                                        true // IMAGEN
                         };
 
                         Row filaHeader = UtilExcel.asegurarFila(
@@ -1169,19 +1183,20 @@ public class ReporteNovedadesTimbresService {
                                                         UtilExcel.establecerTexto(
                                                                         fila,
                                                                         c++,
-                                                                        safe(
-                                                                                        timbre
-                                                                                                        .getObservacion()),
+                                                                        safe(timbre.getObservacion()),
+                                                                        null);
+
+                                                        UtilExcel.establecerTexto(
+                                                                        fila,
+                                                                        c++,
+                                                                        safe(timbre.getNovedadesGenerales()),
                                                                         null);
 
                                                         establecerUbicacionExcel(
                                                                         libro,
                                                                         fila,
                                                                         c++,
-                                                                        timbre
-                                                                                        .getLatitud(),
-                                                                        timbre
-                                                                                        .getLongitud());
+                                                                        timbre.getLatitud(), timbre.getLongitud());
 
                                                         establecerImagenExcel(
                                                                         libro,
@@ -1261,8 +1276,8 @@ public class ReporteNovedadesTimbresService {
                         estiloLink.setFont(
                                         fuenteLink);
 
-                        final int COLUMNA_UBICACION = 18;
-                        final int COLUMNA_IMAGEN = 19;
+                        final int COLUMNA_UBICACION = 19;
+                        final int COLUMNA_IMAGEN = 20;
 
                         for (int f = filaDatosIni; f <= ultimaFila; f++) {
 

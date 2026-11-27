@@ -25,6 +25,7 @@ public class TimbreDTO {
     private String detalleConexion;
 
     private String observacion;
+    private String novedadesGenerales;
 
     private String latitud;
     private String longitud;
